@@ -1,0 +1,413 @@
+/* ============================================================
+ * components/landing-v8/landing.css — لایهٔ ابزارهای بصری لندینگ v8
+ * ============================================================
+ * همهٔ کلاس‌های l8-* که در app/page.tsx و اجزای landing-v8 استفاده
+ * می‌شوند. منبع رنگ/عمق = متغیرهای --lnd-* تعریف‌شده در globals.css
+ * (روشن/تاریک هر دو پشتیبانی می‌شوند — این لایه فقط از متغیر
+ * می‌خواند و خودش رنگ هاردکد ندارد).
+ * اصول:
+ *  • انیمیشن‌ها فقط transform/opacity (کامپوزیتور — بدون رپینت).
+ *  • prefers-reduced-motion → همهٔ حرکت‌ها خاموش.
+ *  • موبایل: افکت‌های سنگین (بلور/شاین) سبک‌تر یا حذف.
+ * ============================================================ */
+
+/* ---------- ۱) بافت هیرو ---------- */
+
+.l8-hero {
+  background: var(--lnd-hero-bg);
+}
+
+/* گرید نقطه‌چین ظریف — لایهٔ ثابت + لایهٔ متحرک (حرکت یکنواخت مورب) */
+.l8-hero-grid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-image:
+    linear-gradient(to left, var(--lnd-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lnd-grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(75% 65% at 50% 32%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(75% 65% at 50% 32%, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+
+.l8-hero-grid-move {
+  position: absolute;
+  inset: -56px 0 0 -56px;
+  width: calc(100% + 112px);
+  height: calc(100% + 112px);
+  background-image:
+    linear-gradient(to left, var(--lnd-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lnd-grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  animation: l8-grid-move 26s linear infinite;
+  will-change: transform;
+}
+
+@keyframes l8-grid-move {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(56px, 56px, 0); }
+}
+
+/* نویز فیلم — بافت دانه‌ای بسیار ظریف روی هیرو (opacity توسط کلاس) */
+.l8-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  pointer-events: none;
+}
+
+/* هاله‌های شفق (aurora) — دو لکهٔ تیل/کهربا با شناور آرام */
+.l8-aur-1,
+.l8-aur-2 {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.l8-aur-1 {
+  background: radial-gradient(circle at 35% 35%, var(--lnd-aur-1) 0%, transparent 68%);
+  animation: l8-aur-float 18s ease-in-out infinite;
+}
+
+.l8-aur-2 {
+  background: radial-gradient(circle at 60% 60%, var(--lnd-aur-2) 0%, transparent 68%);
+  animation: l8-aur-float 22s ease-in-out -7s infinite reverse;
+}
+
+@keyframes l8-aur-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-3%, 4%, 0) scale(1.06); }
+}
+
+/* حباب‌های محو تزئینی — در موبایل بلور سبک‌تر (پرفورمنس) */
+.l8-blob {
+  will-change: opacity;
+}
+
+@media (max-width: 640px) {
+  .l8-blob {
+    filter: blur(40px) !important;
+  }
+}
+
+/* ---------- ۲) تایپوگرافی گرادیانی ---------- */
+
+.l8-grad-text,
+.l8-grad-title {
+  background-image: var(--lnd-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* واگذارکلمهٔ برند در نوار/فوتر — گرادیان + هالهٔ خیلی ظریف */
+.l8-brand-word {
+  background-image: var(--lnd-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.18));
+}
+
+.dark .l8-brand-word {
+  filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--primary) 32%, transparent));
+}
+
+/* زیرخط گرادیانی زیر عبارت هیرو */
+.l8-underline-grad {
+  background-image: var(--lnd-underline-grad);
+}
+
+/* ---------- ۳) دکمهٔ اصلی + شاین ---------- */
+
+.l8-btn-primary {
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--lnd-accent) 92%, #ffffff) 0%,
+    var(--lnd-accent) 58%,
+    color-mix(in srgb, var(--lnd-accent) 84%, #000000) 100%
+  );
+  color: #ffffff;
+  box-shadow:
+    0 10px 28px -10px color-mix(in srgb, var(--lnd-accent) 55%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.28s ease, filter 0.28s ease;
+}
+
+.l8-btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 16px 36px -12px color-mix(in srgb, var(--lnd-accent) 62%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.l8-btn-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* جاروی نور — یک بازتابٔ مورب که یک‌بار از روی دکمه می‌گذرد و در
+ * hover تکرار می‌شود؛ فقط transform (بدون رپینت). */
+.l8-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.l8-shine::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 58%
+  );
+  transform: translateX(-130%) skewX(-12deg);
+  animation: l8-shine-sweep 3.6s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes l8-shine-sweep {
+  0%, 58%   { transform: translateX(-130%) skewX(-12deg); }
+  82%, 100% { transform: translateX(130%) skewX(-12deg); }
+}
+
+/* ---------- ۴) نوارها و گذارها ---------- */
+
+/* لبهٔ پایین بخش‌ها — خط مویی ظریف برای تفکیک نرم */
+.l8-below {
+  border-bottom: 1px solid var(--lnd-divider);
+}
+
+.l8-below-sm {
+  box-shadow: 0 1px 0 0 var(--lnd-divider);
+}
+
+/* نوار گذار هیرو → بخش‌های روشن */
+.l8-fade-band {
+  height: 76px;
+  background: linear-gradient(
+    180deg,
+    var(--lnd-hero-edge) 0%,
+    var(--lnd-fade-hero-mid) 52%,
+    var(--lnd-fade-hero-end) 100%
+  );
+}
+
+/* نوار گذار بخش‌های روشن → فوتر */
+.l8-fade-band-footer {
+  height: 76px;
+  background: linear-gradient(
+    180deg,
+    var(--lnd-fade-foot-from) 0%,
+    var(--lnd-fade-foot-mid) 52%,
+    var(--lnd-fade-foot-end) 100%
+  );
+}
+
+/* باند آمار */
+.l8-stats-band {
+  background: var(--lnd-band-bg);
+  border-top: 1px solid var(--lnd-band-border);
+  border-bottom: 1px solid var(--lnd-band-divider);
+}
+
+/* عدد آمار — گرادیان عمودی روی متن */
+.l8-stat-num {
+  background-image: var(--lnd-stat-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+/* مارکی بی‌نهایت — محتوا دوبار تکرار شده؛ شیفت نیمی = حلقهٔ بی‌درز */
+.l8-marquee {
+  animation: l8-marquee 46s linear infinite;
+  will-change: transform;
+}
+
+.l8-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes l8-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ---------- ۵) قرص‌ها، نشان‌ها و شمارش ---------- */
+
+/* قرص پیشنهاد ویژه (pricing) — کهربای گرم با هاله */
+.l8-offer-pill {
+  background: color-mix(in srgb, var(--lnd-accent-2) 10%, var(--lnd-surface));
+  border: 1px solid color-mix(in srgb, var(--lnd-accent-2) 34%, transparent);
+  color: var(--lnd-glow-text);
+  box-shadow: 0 6px 20px -10px color-mix(in srgb, var(--lnd-accent-2) 55%, transparent);
+}
+
+/* نقطهٔ ضربان‌دار (status/live) */
+.l8-dot {
+  animation: l8-dot-pulse 2.2s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes l8-dot-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.78); }
+}
+
+/* تایل دایره‌ای گام‌ها (how-it-works) */
+.l8-tile {
+  background-image: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--lnd-accent) 16%, var(--lnd-surface)) 0%,
+    color-mix(in srgb, var(--lnd-accent) 6%, var(--lnd-surface-2)) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--lnd-accent) 22%, transparent);
+  color: var(--lnd-accent-ink);
+  box-shadow: var(--lnd-shadow);
+}
+
+/* عدد کوچک روی تایل */
+.l8-badge-num {
+  background: linear-gradient(160deg, var(--lnd-accent) 0%, color-mix(in srgb, var(--lnd-accent) 78%, #000000) 100%);
+  color: #ffffff;
+}
+
+/* ستاره‌های امتیاز */
+.l8-star {
+  color: color-mix(in srgb, var(--lnd-accent-2) 82%, #b45309);
+}
+
+/* تایمر شمارش معکوس — فقط ترقیم‌های هم‌عرض */
+.l8-countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- ۶) پرسش‌های متداول ---------- */
+
+/* جداسازی ظریف ردیف‌ها */
+.l8-faq > * + * {
+  border-top: 1px solid var(--lnd-divider);
+}
+
+/* ظهور نرم پاسخ هنگام باز شدن <details> */
+.l8-faq-a {
+  animation: l8-faq-in 0.32s ease both;
+}
+
+@keyframes l8-faq-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* علامت + → × با چرخش هنگام باز بودن */
+.l8-plus {
+  transition: transform 0.25s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+[data-open="true"] .l8-plus,
+details[open] > summary .l8-plus,
+.group[data-open="true"] .l8-plus {
+  transform: rotate(45deg);
+}
+
+/* ---------- ۷) ناوبری موبایل ---------- */
+
+/* ورود آیتم‌های منوی موبایل (با animationDelay این‌لاین) */
+.l8-menu-item {
+  animation: l8-menu-in 0.34s cubic-bezier(0.22, 0.9, 0.36, 1) both;
+}
+
+@keyframes l8-menu-in {
+  from { opacity: 0; transform: translate3d(16px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* پنل کشویی موبایل — افتادن نرم */
+.l8-panel {
+  animation: l8-panel-in 0.3s cubic-bezier(0.22, 0.9, 0.36, 1) both;
+}
+
+@keyframes l8-panel-in {
+  from { opacity: 0; transform: translate3d(0, -10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- ۸) کارت‌های شناور هیرو ---------- */
+
+.l8-float {
+  animation: l8-float 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.l8-float-2 {
+  animation: l8-float 7.5s ease-in-out -2.2s infinite reverse;
+  will-change: transform;
+}
+
+@keyframes l8-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-9px); }
+}
+
+/* ---------- ۹) پنل CTA و فوتر ---------- */
+
+.l8-cta-panel {
+  background: var(--lnd-cta-bg);
+  color: var(--lnd-cta-text);
+}
+
+.l8-footer {
+  background: var(--lnd-footer-bg);
+  color: var(--lnd-footer-text);
+}
+
+/* ---------- ۱۰) احترام به کاهش حرکت ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .l8-marquee,
+  .l8-hero-grid-move,
+  .l8-aur-1,
+  .l8-aur-2,
+  .l8-float,
+  .l8-float-2,
+  .l8-dot,
+  .l8-shine::after {
+    animation: none !important;
+  }
+
+  .l8-menu-item,
+  .l8-panel,
+  .l8-faq-a {
+    animation-duration: 0.01ms !important;
+  }
+
+  .l8-btn-primary,
+  .l8-btn-primary:hover {
+    transform: none;
+  }
+}
+
+/* ---------- ۱۱) موبایل: سبک‌سازی پرفورمنس ---------- */
+
+@media (max-width: 640px) {
+  .l8-aur-1,
+  .l8-aur-2 {
+    animation: none; /* هاله‌ها ثابت — صرفهٔ جویی GPU */
+  }
+
+  .l8-fade-band,
+  .l8-fade-band-footer {
+    height: 52px;
+  }
+}

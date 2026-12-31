@@ -1,0 +1,29 @@
+[Unit]
+Description=Rental OS (رنتال) — Next.js production server
+Documentation=file:///opt/rentalos/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rentalos
+Group=rentalos
+WorkingDirectory=/opt/rentalos
+# .env شامل JWT_SECRET / ENCRYPTION_KEY / SOURCE_DOWNLOAD_KEY است — دسترسی 0600
+EnvironmentFile=/opt/rentalos/.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=NODE_OPTIONS=--max-old-space-size=1536
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -p 3000 -H 127.0.0.1
+Restart=always
+RestartSec=5
+# سخت‌گیری حداقلی
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/rentalos/.next /opt/rentalos/db /opt/rentalos/public/uploads /opt/rentalos/download
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

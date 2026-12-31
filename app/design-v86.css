@@ -1,0 +1,376 @@
+/* ============================================================
+   Rental OS — لایهٔ طراحی v86 «Aurora Glass» (2026)
+   ------------------------------------------------------------
+   مدرن‌سازی سراسری بدون حذف هیچ انیمیشن/طرح موجود:
+   • تایپوگرافی سیال (clamp) + مقیاس عمودی بهتر
+   • کارت‌های شیشه‌ای با سایهٔ محیطی دولایه
+   • دکمه‌های مدرن با lift + هالهٔ نوری
+   • گرادیان‌متن، حاشیهٔ گرادیانی، مش‌بک‌گراند
+   • کنتراست تضمین‌شده (AA) برای متن‌های ثانویه و تایمرها
+   • اصلاح ریسپانسیو (موبایل: فاصله‌ها، اندازه‌ها، گرید)
+   • پشتیبانی prefers-reduced-motion
+   همه‌چیز additive است؛ کلاس‌های قبلی دست‌نخورده می‌مانند.
+   ============================================================ */
+
+/* ---------- ۱) تایپوگرافی سیال ---------- */
+:root {
+  --fs-12: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --fs-14: clamp(0.875rem, 0.83rem + 0.22vw, 0.9375rem);
+  --fs-16: clamp(1rem, 0.95rem + 0.25vw, 1.0625rem);
+  --fs-18: clamp(1.125rem, 1.05rem + 0.38vw, 1.25rem);
+  --fs-20: clamp(1.25rem, 1.14rem + 0.55vw, 1.5rem);
+  --fs-24: clamp(1.5rem, 1.32rem + 0.9vw, 2rem);
+  --fs-32: clamp(2rem, 1.68rem + 1.6vw, 2.75rem);
+  --fs-40: clamp(2.5rem, 2rem + 2.5vw, 3.5rem);
+  --fs-56: clamp(3.5rem, 2.6rem + 4.5vw, 5rem);
+  --section-y: clamp(4rem, 3rem + 4vw, 7rem);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-xs: 0 1px 2px -1px hsla(180, 20%, 10%, 0.10), 0 1px 1px hsla(180, 20%, 10%, 0.04);
+  --shadow-sm: 0 2px 6px -2px hsla(180, 20%, 10%, 0.10), 0 1px 2px hsla(180, 20%, 10%, 0.06);
+  --shadow-md: 0 6px 18px -6px hsla(180, 20%, 10%, 0.14), 0 2px 6px -2px hsla(180, 20%, 10%, 0.08);
+  --shadow-lg: 0 18px 42px -18px hsla(180, 20%, 10%, 0.22), 0 6px 14px -8px hsla(180, 20%, 10%, 0.10);
+  --shadow-xl: 0 32px 80px -32px hsla(180, 20%, 10%, 0.30), 0 12px 28px -16px hsla(180, 20%, 10%, 0.14);
+  --shadow-glow: 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent),
+    0 10px 30px -10px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.dark {
+  --shadow-xs: 0 1px 2px -1px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 6px -2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 18px -6px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 42px -18px rgba(0, 0, 0, 0.7), 0 6px 14px -8px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 32px 80px -32px rgba(0, 0, 0, 0.8), 0 12px 28px -16px rgba(0, 0, 0, 0.6);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-feature-settings: "ss01" on, "cv11" on;
+  text-wrap: pretty;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* ---------- ۲) سطح‌بندی و کارت‌ها ---------- */
+.lnd-section,
+.lnd-section-alt {
+  padding-block: var(--section-y);
+}
+
+/* کارت‌های پایه: شیشهٔ نرم + hover lift */
+[data-slot="card"],
+.lnd-card,
+.l8-card {
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo),
+    border-color 0.25s ease;
+}
+
+[data-slot="card"]:hover,
+.lnd-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.dark [data-slot="card"],
+.dark .lnd-card {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+}
+
+/* ---------- ۳) دکمه‌ها ---------- */
+.btn-v86,
+[data-slot="button"] {
+  transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease,
+    background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+[data-slot="button"]:active {
+  transform: scale(0.975);
+}
+
+a[class*="bg-primary"],
+button[class*="bg-primary"] {
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
+a[class*="bg-primary"]:hover,
+button[class*="bg-primary"]:hover {
+  box-shadow: 0 14px 32px -12px color-mix(in srgb, var(--primary) 72%, transparent);
+  transform: translateY(-1px);
+}
+
+/* ---------- ۴) ابزارهای بصری جدید ---------- */
+.v86-glass {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--shadow-md);
+}
+
+.v86-glass-strong {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--shadow-lg);
+}
+
+.v86-gradient-text {
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.v86-gradient-border {
+  position: relative;
+  background-clip: padding-box;
+}
+
+.v86-gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 45%, transparent), color-mix(in srgb, var(--glow, #f59e0b) 35%, transparent), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.v86-mesh {
+  background-image:
+    radial-gradient(at 12% 8%, color-mix(in srgb, var(--primary) 14%, transparent) 0, transparent 55%),
+    radial-gradient(at 88% 12%, color-mix(in srgb, var(--glow, #f59e0b) 10%, transparent) 0, transparent 50%),
+    radial-gradient(at 50% 110%, color-mix(in srgb, var(--primary) 12%, transparent) 0, transparent 60%);
+}
+
+.v86-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 60% at 50% 0%, black 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 0%, black 30%, transparent 78%);
+}
+
+.v86-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  color: color-mix(in srgb, var(--primary) 88%, #000);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.dark .v86-pill {
+  color: color-mix(in srgb, var(--primary) 65%, #fff);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+/* ---------- ۵) کنتراست و خوانایی ---------- */
+/* متن ثانویه: حداقل 4.5:۱ روی زمینه (اصلاح «متن محو» در تم‌ها) */
+.text-muted-foreground,
+.lnd-muted,
+[class*="text-muted"] {
+  color: color-mix(in srgb, var(--muted-foreground) 88%, var(--foreground));
+}
+
+.dark .text-muted-foreground,
+.dark .lnd-muted,
+.dark [class*="text-muted"] {
+  color: color-mix(in srgb, var(--muted-foreground) 92%, var(--foreground));
+}
+
+/* تایمر/شمارش معکوس: متن پرکنتراست روی سطح مات */
+.l8-countdown span,
+[role="timer"] span {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border-color: color-mix(in srgb, var(--border) 90%, transparent);
+}
+
+.l8-countdown .tnum,
+[role="timer"] .tnum {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.02em;
+}
+
+/* بج‌های روشن روی سطوح تیره و برعکس */
+.dark .bg-muted\/40,
+.dark .bg-muted\/30 {
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+/* ---------- ۶) جدول‌ها ---------- */
+.blog-content table,
+[data-slot="table"] table {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+
+.blog-content thead th {
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.blog-content tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+/* ---------- ۷) موبایل: ریتم و اندازه ---------- */
+@media (max-width: 640px) {
+  :root {
+    --section-y: 3.25rem;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+    line-height: 1.25;
+  }
+  h2 {
+    font-size: clamp(1.375rem, 6vw, 1.75rem);
+    line-height: 1.3;
+  }
+  h3 {
+    font-size: clamp(1.125rem, 4.6vw, 1.25rem);
+  }
+  .blog-content,
+  .blog-content p,
+  .blog-content li {
+    font-size: 15px;
+    line-height: 2;
+  }
+  .lnd-section,
+  .lnd-section-alt {
+    padding-block: 3.25rem;
+  }
+  [class*="max-w-"] {
+    padding-inline: 1rem;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* گریدهای شکننده در موبایل: حداقل عرض ستون */
+@media (max-width: 768px) {
+  .grid-cols-3,
+  .grid-cols-4,
+  .lg\:grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- ۸) فوکوس، اسکرول‌بار، انتخاب ---------- */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 70%, transparent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+  color: var(--foreground);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary) 35%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- ۹) حرکت ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- ۱۰) جزئیات فرم ---------- */
+input,
+textarea,
+select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+/* ---------- ۱۱) تیره: عمق بیشتر و متن درخشان‌تر ---------- */
+.dark body {
+  background:
+    radial-gradient(120% 80% at 50% -10%, color-mix(in srgb, var(--primary) 7%, transparent) 0, transparent 60%),
+    var(--background);
+}
+
+.dark [data-slot="card"] {
+  border-color: color-mix(in srgb, var(--border) 85%, transparent);
+}
+
+.dark .v86-glass {
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+}
+
+/* ---------- ۱۲) چاپ ---------- */
+@media print {
+  .no-print,
+  [role="timer"],
+  nav,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #111;
+  }
+}

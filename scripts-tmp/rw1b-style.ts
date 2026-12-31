@@ -1,0 +1,10 @@
+import { Database } from "bun:sqlite";
+const db = new Database("db/custom.db", { readonly: true });
+const p = db.query("SELECT title, excerpt, metaTitle, metaDescription, tags, readingTime, canonicalUrl, content FROM BlogPost WHERE slug='generator-rental-software'").get() as any;
+console.log("TITLE:", p.title, "\nmetaTitle:", p.metaTitle, "\nmetaDesc:", p.metaDescription, "\ntags:", p.tags, "\nrt:", p.readingTime, "\ncanon:", p.canonicalUrl);
+console.log("\n--- content first 2200 chars ---\n", p.content.slice(0, 2200));
+const c2 = db.query("SELECT content FROM BlogPost WHERE slug='rental-deposit-check-tracking'").get() as any;
+console.log("\n--- deposit post: links used ---");
+const links = c2.content.match(/href="[^"]+"/g) || [];
+console.log([...new Set(links)].join("\n"));
+db.close();

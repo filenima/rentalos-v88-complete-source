@@ -1,0 +1,75 @@
+{
+  "name": "rentalos-offline",
+  "productName": "Rental OS",
+  "version": "5.0.0",
+  "description": "Rental OS — نسخهٔ آفلاین دسکتاپ (سامانهٔ مدیریت اجارهٔ تجهیزات)",
+  "main": "src/main.js",
+  "private": true,
+  "author": {
+    "name": "Rental OS",
+    "email": "support@rentalos.ir"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:portable": "electron-builder --win portable",
+    "icon": "node scripts/make-icon.mjs"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ir.rentalos.desktop",
+    "productName": "Rental OS",
+    "copyright": "Copyright © 2025 Rental OS",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "compression": "normal",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!**/*.md"
+    ],
+    "extraResources": [
+      {
+        "from": "server",
+        "to": "server",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "RentalOS-Portable-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "shortcutIcon": "build/icon.ico",
+      "include": "build/installer.nsh",
+      "installerLanguages": [
+        "en"
+      ],
+      "artifactName": "RentalOS-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false,
+      "warningsAsErrors": false
+    }
+  }
+}

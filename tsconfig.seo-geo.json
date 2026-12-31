@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "/tmp/seo-geo.tsbuildinfo"
+  },
+  "include": [
+    "next-env.d.ts",
+    "app/page.tsx",
+    "app/blog/page.tsx",
+    "app/blog/[slug]/page.tsx",
+    "app/calculators/page.tsx",
+    "lib/seo/llms.ts",
+    "lib/site-content.ts",
+    "components/site-editor/section-registry.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}
